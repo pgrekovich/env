@@ -46,7 +46,8 @@ After bootstrap:
 - System Settings > Keyboard: backlight timeout ("Never") and "Adjust
   keyboard brightness in low light" (off). The old
   `com.apple.BezelServices` keys for these are dead on Apple Silicon.
-- Grant Accessibility to Karabiner, Shottr and AltTab
+- Grant Accessibility to Karabiner, Shottr, AltTab and Mos
+- Open Mos once: enable "Launch at login" in its preferences
 
 ## Notes
 
@@ -60,11 +61,12 @@ After bootstrap:
   own `~/.config/nvim/init.lua` and collides with the symlinked LazyVim
   config. It comes from `nixpkgs-unstable` so it tracks upstream releases
   instead of freezing with the stable channel.
-- AI CLIs (codex, opencode, gemini-cli) come from brew - they release far
+- AI CLIs (codex, opencode) come from brew - they release far
   too often for a stable nix channel
 - node and pnpm are mise tools, not nix packages, so projects can pin their
   own versions. Global versions live in `home/home.nix`, so `mise use -g`
   won't work - edit and rebuild instead.
-- `homebrew.onActivation.cleanup` is `none`. Switching it to `zap` would
-  uninstall every cask not listed in `darwin/configuration.nix`.
+- `homebrew.onActivation.cleanup` is `uninstall`: every brew/cask not listed
+  in `darwin/configuration.nix` is removed on rebuild (app data is kept -
+  `zap` would wipe that too, too risky on a renamed or dropped cask).
 - `archive/` holds configs no longer in use, kept for reference (vscode)

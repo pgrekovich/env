@@ -65,6 +65,28 @@ let
     fi
   '';
 
+  # Clamshell + external USB-C hub: deep standby breaks wake (USB ports lose
+  # power, the hub reboots, the whole hub -> DP alt mode -> monitor chain has
+  # to renegotiate). On AC the system never sleeps (power.sleep.computer
+  # below) and never hibernates; -c touches AC only, so on battery the stock
+  # standby/hibernatemode 3 still protects a sleeping laptop from draining
+  # to zero. No typed nix-darwin options for pmset, hence the raw call.
+  # displaysleep 25: paired with the 10-minute screen saver below, the saver
+  # runs for 15 minutes before the monitor blanks; the system stays awake.
+  acPowerSettings = ''
+    /usr/bin/pmset -c standby 0 hibernatemode 0 displaysleep 25
+  '';
+
+  # Screen saver after 10 minutes idle (Lock Screen > "Start Screen Saver
+  # when inactive"). This is a system-wide idle timer, not lock-screen-only,
+  # so anything shorter interrupts plain reading. idleTime lives in the
+  # ByHost domain, which needs -currentHost and is therefore out of reach of
+  # system.defaults.CustomUserPreferences.
+  setScreensaverIdle = ''
+    launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
+      defaults -currentHost write com.apple.screensaver idleTime -int 600
+  '';
+
   disableHotkey = id: what: ''
     # ${what}
     launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
@@ -87,6 +109,10 @@ in
   system.stateVersion = 6;
 
   system.startup.chime = false;
+
+  # AC only (systemsetup under the hood): the display sleeps, the system
+  # does not. Instant wake in clamshell, nothing for the hub to renegotiate.
+  power.sleep.computer = "never";
 
   system.defaults = {
     NSGlobalDomain = {
@@ -136,6 +162,12 @@ in
       FXDefaultSearchScope = "SCcf";   # search the current folder, not the whole Mac
       ShowHardDrivesOnDesktop = false;
       ShowExternalHardDrivesOnDesktop = true;
+    };
+
+    # lock as soon as the screen saver starts, no grace period
+    screensaver = {
+      askForPassword = true;
+      askForPasswordDelay = 0;
     };
 
     # native screenshots go to the clipboard (Shottr handles the rest)
@@ -195,7 +227,9 @@ in
 
   system.activationScripts.postActivation.text =
     lib.concatStrings (lib.mapAttrsToList disableHotkey disabledHotkeys)
-    + setDefaultEditor;
+    + setDefaultEditor
+    + acPowerSettings
+    + setScreensaverIdle;
 
   nix-homebrew = {
     enable = true;
@@ -204,9 +238,10 @@ in
 
   homebrew = {
     enable = true;
-    # "zap" would uninstall every cask not listed here - switch to it once
-    # this list fully reflects the machine.
-    onActivation.cleanup = "none";
+    # "uninstall" removes anything not listed here but keeps app data;
+    # "zap" would also wipe preferences/caches on removal - too risky if a
+    # cask gets renamed upstream or a line is dropped by accident.
+    onActivation.cleanup = "uninstall";
     onActivation.autoUpdate = true;
     # laishulu/homebrew ships macism as a prebuilt release binary. nixpkgs
     # has macism too, but its build pulls in the whole Swift 5.10 toolchain
@@ -216,7 +251,6 @@ in
     # ai clis move too fast for nixpkgs stable, brew keeps them fresh
     brews = [
       "opencode"
-      "gemini-cli"
       # terminal multiplexer for agent sessions
       "herdr"
       # switches the keyboard input source from the cli; nvim uses it to keep
@@ -236,6 +270,8 @@ in
       "raycast"
       "google-chrome"
       "brave-browser"
+      # privacy-focused chromium browser (helium.computer)
+      "helium-browser"
       "docker-desktop"
       "spotify"
       "telegram"
@@ -259,12 +295,15 @@ in
       "transmission"
       "zoom"
       "iina"
-      "kap"
+      "bettercapture"
       "appcleaner"
       "latest"
       "betterdisplay"
       # menu bar manager: open source, replaces bartender
       "jordanbaird-ice"
+      # smooth scrolling for wheel mice - stock macOS wheel scroll is
+      # slow and steppy; trackpad is left untouched
+      "mos"
       # ai cli that ships as a cask rather than a formula
       "codex"
       # gui frontend for nvim, so macOS has an .app to hand files to

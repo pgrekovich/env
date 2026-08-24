@@ -23,6 +23,7 @@ in
     jq
     yazi
     htop
+    btop
     wget
     yt-dlp
     ffmpeg
@@ -31,6 +32,8 @@ in
     python3
     rustup
     awscli2
+    # native build deps (e.g. nvim plugins like telescope-fzf-native)
+    cmake
 
     # git tooling
     gh
