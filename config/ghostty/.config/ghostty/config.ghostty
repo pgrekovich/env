@@ -13,3 +13,9 @@ clipboard-write = allow
 desktop-notifications = true
 
 link-url = true
+
+# Ghostty only treats option as alt by default on U.S. layouts; under Russian
+# and Polish Pro it composes characters instead, and herdr's alt+space prefix
+# never arrives. Left option is alt everywhere now, right option still
+# composes, which is where the Polish diacritics live.
+macos-option-as-alt = left

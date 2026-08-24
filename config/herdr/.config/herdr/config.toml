@@ -14,10 +14,10 @@ dark_name = "tokyo-night"
 light_name = "tokyo-night-day"
 
 [keys]
-# Same prefix as tmux (M-Space), so the muscle memory carries over.
-# Ghostty sends option as alt on U.S. layouts, which is what makes this work;
-# under Russian or Polish Pro option composes characters instead, so fall back
-# to the mouse or reach for prefix-free actions there.
+# Same prefix as tmux (M-Space), so the muscle memory carries over. Option
+# only reaches herdr as alt because Ghostty is told to send it that way
+# (macos-option-as-alt = left there); its default does that on U.S. layouts
+# only, and composes characters under Russian and Polish Pro.
 prefix = "alt+space"
 
 # Sidebar toggle, both ways: the prefix version stays for consistency with the
@@ -56,3 +56,13 @@ sidebar_collapsed_mode = "hidden"
 # notification permission, rather than herdr talking to the OS itself.
 delivery = "terminal"
 delay_seconds = 1
+
+[experimental]
+# The prefix chord is layout-independent (alt+space), but everything after it
+# is not: on the Russian layout prefix+b arrives as prefix+и and nothing
+# matches. This flips the macOS input source to the ASCII-capable one for as
+# long as prefix mode is open and puts the previous one back on exit, so the
+# whole prefix vocabulary works without switching layouts by hand.
+# The direct chords (ctrl+alt+b, ctrl+alt+f) are not covered - they never
+# enter prefix mode, so use the prefix form on a Cyrillic layout.
+switch_ascii_input_source_in_prefix = true

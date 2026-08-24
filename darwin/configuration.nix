@@ -208,12 +208,24 @@ in
     # this list fully reflects the machine.
     onActivation.cleanup = "none";
     onActivation.autoUpdate = true;
+    # laishulu/homebrew ships macism as a prebuilt release binary. nixpkgs
+    # has macism too, but its build pulls in the whole Swift 5.10 toolchain
+    # from source (swift, swiftpm, llbuild - nothing cached for darwin), so
+    # a rebuild would compile a compiler to get one 100 KB binary.
+    taps = [ "laishulu/homebrew" ];
     # ai clis move too fast for nixpkgs stable, brew keeps them fresh
     brews = [
       "opencode"
       "gemini-cli"
       # terminal multiplexer for agent sessions
       "herdr"
+      # switches the keyboard input source from the cli; nvim uses it to keep
+      # normal mode on an ASCII layout (see config/nvim .../config/autocmds.lua).
+      # Spelled with the full tap prefix on purpose: brew refuses to load a
+      # formula from a third-party tap unless it is trusted, and the module's
+      # `trusted: true` in the Brewfile only takes effect on fully qualified
+      # names. Plain "macism" taps fine and then fails to install.
+      "laishulu/homebrew/macism"
     ];
     casks = [
       # password managers first - nothing else is reachable without them

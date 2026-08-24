@@ -51,6 +51,11 @@ After bootstrap:
 ## Notes
 
 - Karabiner rules: Left CMD -> EN, Right CMD -> RU, CapsLock -> Hyper
+- Cyrillic layout vs vim commands, handled in three places: nvim keeps
+  normal mode on the U.S. layout through `macism` (autocmd pair in
+  `config/nvim/.../config/autocmds.lua`) with `langmap` as the fallback,
+  herdr flips to ASCII for the duration of prefix mode, and Ghostty's left
+  option is pinned to alt so the `alt+space` prefix arrives on any layout
 - Neovim is a plain package, not `programs.neovim`: that module writes its
   own `~/.config/nvim/init.lua` and collides with the symlinked LazyVim
   config. It comes from `nixpkgs-unstable` so it tracks upstream releases
