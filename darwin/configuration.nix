@@ -296,14 +296,13 @@ in
       "zoom"
       "iina"
       "bettercapture"
-      "appcleaner"
-      "latest"
       "betterdisplay"
       # menu bar manager: open source, replaces bartender
       "jordanbaird-ice"
-      # smooth scrolling for wheel mice - stock macOS wheel scroll is
-      # slow and steppy; trackpad is left untouched
-      "mos"
+      # menu bar toolkit: keep-awake, system monitor, per-app volume mixer,
+      # smooth wheel scrolling, app uninstaller, update checker - replaced
+      # mos, appcleaner, latest and the hand-installed Amphetamine
+      "vorssaint"
       # ai cli that ships as a cask rather than a formula
       "codex"
       # gui frontend for nvim, so macOS has an .app to hand files to
@@ -311,6 +310,6 @@ in
     ];
     # No masApps on purpose. mas needs an App Store login before the switch
     # and fails the whole activation when it can't reach one, so App Store
-    # apps (Xcode, Fantastical, Amphetamine) are installed by hand.
+    # apps (Xcode, Fantastical) are installed by hand.
   };
 }
