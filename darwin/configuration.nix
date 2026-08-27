@@ -296,6 +296,9 @@ in
       "transmission"
       "zoom"
       "iina"
+      "steam"
+      # installs the Riot Client (LoL/TFT); no standalone riot-client cask
+      "league-of-legends"
       "bettercapture"
       "betterdisplay"
       # menu bar manager: open source, replaces bartender
