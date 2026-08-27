@@ -150,6 +150,7 @@ in
       tilesize = 71;
       magnification = false;
       minimize-to-application = false;
+      wvous-br-corner = 1;  # bottom-right hot corner off (kills Quick Note)
     };
     finder = {
       # new windows open in ~ instead of Recents
