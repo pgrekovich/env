@@ -165,6 +165,8 @@ in
       ShowExternalHardDrivesOnDesktop = true;
     };
 
+    menuExtraClock.ShowSeconds = true;
+
     # lock as soon as the screen saver starts, no grace period
     screensaver = {
       askForPassword = true;
@@ -296,9 +298,6 @@ in
       "transmission"
       "zoom"
       "iina"
-      "steam"
-      # installs the Riot Client (LoL/TFT); no standalone riot-client cask
-      "league-of-legends"
       "bettercapture"
       "betterdisplay"
       # menu bar manager: open source, replaces bartender
