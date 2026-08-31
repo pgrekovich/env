@@ -309,6 +309,8 @@ in
       "vorssaint"
       # ai cli that ships as a cask rather than a formula
       "codex"
+      # theo's gui for orchestrating ai coding agents (t3.codes)
+      "t3-code"
       # gui frontend for nvim, so macOS has an .app to hand files to
       "neovide-app"
     ];
