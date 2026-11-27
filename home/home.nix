@@ -118,6 +118,29 @@ in
 
       zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
       zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'eza -1 --color=always $realpath'
+
+      # iPod (Rockbox, FAT32 with 2048-byte sectors): the FSKit FAT driver in
+      # macOS 26 fails to mount it, the legacy msdosfs kext still works.
+      # `ipod` mounts it at ~/ipod, `ipod eject` unmounts and ejects.
+      ipod() {
+        local part
+        part=$(diskutil list external physical | awk '$2 == "DOS_FAT_32" && $3 == "IPOD" { print $NF }')
+        if [[ -z "$part" ]]; then
+          echo "ipod: no IPOD volume found, is it plugged in?" >&2
+          return 1
+        fi
+        if [[ "$1" == "eject" ]]; then
+          diskutil eject "''${part%s*}"
+          return
+        fi
+        if mount | command grep -q "^/dev/$part on "; then
+          echo "ipod: already mounted at $HOME/ipod"
+          return 0
+        fi
+        mkdir -p "$HOME/ipod" &&
+          sudo mount_msdos -u "$(id -u)" -g "$(id -g)" "/dev/$part" "$HOME/ipod" &&
+          echo "ipod: mounted at $HOME/ipod"
+      }
     '';
   };
 
