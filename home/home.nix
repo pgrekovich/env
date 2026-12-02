@@ -226,6 +226,56 @@ in
     };
   };
 
+  # Keeps the photo share of the home NAS (talos) mounted at /Volumes/photos,
+  # where the Lightroom catalog expects its originals. macOS drops an SMB mount
+  # on every sleep and network change and never brings it back, so this runs at
+  # login, on every network change (configd rewrites resolv.conf) and once a
+  # minute: a no-op while the share answers, silent when the NAS is out of
+  # reach, a remount otherwise. Log: ~/Library/Logs/talos-photos.log, written
+  # only when something was done.
+  launchd.agents.talos-photos = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "${pkgs.writeShellScript "talos-photos" ''
+          host=talos.local
+          url="smb://ph@$host/photos"
+          mnt=/Volumes/photos
+
+          log() { echo "$(/bin/date '+%Y-%m-%d %H:%M:%S') $*"; }
+          mounted() { /sbin/mount -t smbfs | /usr/bin/grep -q " on $mnt ("; }
+          # A share that died in its sleep still shows up in `mount` but hangs
+          # on access, so probe it under a 5 second alarm.
+          alive() { /usr/bin/perl -e 'alarm shift; exec @ARGV' 5 /usr/bin/stat -f %N "$mnt/." >/dev/null 2>&1; }
+
+          if mounted && alive; then exit 0; fi
+          # Not at home (or the NAS is down): stay quiet until the next tick.
+          /usr/bin/nc -z -G 2 "$host" 445 >/dev/null 2>&1 || exit 0
+
+          if mounted; then
+            log "$mnt is mounted but not responding, dropping it"
+            /sbin/umount -f "$mnt" || { log "could not drop the dead mount"; exit 1; }
+          fi
+
+          # NetFS takes the password from the login keychain (saved on the
+          # first manual connect in Finder), so none is stored here.
+          if out=$(/usr/bin/osascript -e "mount volume \"$url\"" 2>&1) && mounted; then
+            log "mounted $url at $mnt"
+          else
+            log "mount failed: $out"
+            exit 1
+          fi
+        ''}"
+      ];
+      RunAtLoad = true;
+      StartInterval = 60;
+      WatchPaths = [ "/var/run/resolv.conf" ];
+      ProcessType = "Background";
+      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/talos-photos.log";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/talos-photos.log";
+    };
+  };
+
   # Edit-in-place configs: the real files stay in the repo,
   # home locations just point at them. No rebuild needed after edits.
   home.file.".config/nvim".source =
