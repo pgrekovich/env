@@ -87,6 +87,23 @@ let
       defaults -currentHost write com.apple.screensaver idleTime -int 600
   '';
 
+  # The battle-net cask is an `installer manual`: brew only unpacks Blizzard's
+  # setup wizard into the Caskroom and prints "run: open ..." into a log that
+  # scrolls past during a rebuild, so the app never shows up on a fresh
+  # machine. There is no silent mode for the wizard - the best we can do is
+  # pop it up in the user's session until Battle.net.app exists.
+  runBattleNetInstaller = ''
+    if [ ! -e /Applications/Battle.net.app ]; then
+      for setup in /opt/homebrew/Caskroom/battle-net/*/Battle.net-Setup.app; do
+        [ -e "$setup" ] || continue
+        echo "Battle.net is not installed, opening the Blizzard setup wizard" >&2
+        launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
+          /usr/bin/open "$setup" || true
+        break
+      done
+    fi
+  '';
+
   disableHotkey = id: what: ''
     # ${what}
     launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
@@ -107,6 +124,10 @@ in
     home = "/Users/${user}";
   };
   system.stateVersion = 6;
+
+  networking.computerName = "trench";
+  networking.hostName = "trench";
+  networking.localHostName = "trench";
 
   system.startup.chime = false;
 
@@ -232,7 +253,8 @@ in
     lib.concatStrings (lib.mapAttrsToList disableHotkey disabledHotkeys)
     + setDefaultEditor
     + acPowerSettings
-    + setScreensaverIdle;
+    + setScreensaverIdle
+    + runBattleNetInstaller;
 
   nix-homebrew = {
     enable = true;
@@ -298,6 +320,8 @@ in
       "transmission"
       "zoom"
       "iina"
+      # blizzard game launcher; manual installer, finished by runBattleNetInstaller
+      "battle-net"
       "bettercapture"
       "betterdisplay"
       # menu bar manager: open source, replaces bartender
@@ -306,6 +330,8 @@ in
       # smooth wheel scrolling, app uninstaller, update checker - replaced
       # mos, appcleaner, latest and the hand-installed Amphetamine
       "vorssaint"
+      # on-device voice-to-text dictation (whisper); hotkey-driven, works in any app
+      "voiceink"
       # ai cli that ships as a cask rather than a formula
       "codex"
       # theo's gui for orchestrating ai coding agents (t3.codes)
