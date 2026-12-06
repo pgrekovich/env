@@ -246,15 +246,28 @@ in
           mounted() { /sbin/mount -t smbfs | /usr/bin/grep -q " on $mnt ("; }
           # A share that died in its sleep still shows up in `mount` but hangs
           # on access, so probe it under a 5 second alarm.
-          alive() { /usr/bin/perl -e 'alarm shift; exec @ARGV' 5 /usr/bin/stat -f %N "$mnt/." >/dev/null 2>&1; }
+          # The subshell keeps the shell's own "Alarm clock" notice out of the log.
+          alive() { ( /usr/bin/perl -e 'alarm shift; exec @ARGV' 5 /usr/bin/stat -f %N "$mnt/." ) >/dev/null 2>&1; }
+          # Consecutive ticks on which the mounted share did not answer.
+          strikes="''${TMPDIR:-/tmp}/talos-photos.strikes"
 
-          if mounted && alive; then exit 0; fi
+          if mounted && alive; then /bin/rm -f "$strikes"; exit 0; fi
           # Not at home (or the NAS is down): stay quiet until the next tick.
           /usr/bin/nc -z -G 2 "$host" 445 >/dev/null 2>&1 || exit 0
 
           if mounted; then
-            log "$mnt is mounted but not responding, dropping it"
-            /sbin/umount -f "$mnt" || { log "could not drop the dead mount"; exit 1; }
+            # Right after a wake smbfs is usually just reconnecting and answers
+            # again within a minute, so only a share that stayed silent for
+            # three ticks in a row is treated as dead. Dropping it sooner would
+            # pull a working disk from under Lightroom.
+            n=$(( $(/bin/cat "$strikes" 2>/dev/null || echo 0) + 1 ))
+            echo "$n" > "$strikes"
+            [ "$n" -lt 3 ] && exit 0
+            log "$mnt is mounted but silent for $n checks, dropping it"
+            # diskutil, not umount -f: umount(8) is root-only even for a share
+            # the user mounted (EPERM), DiskArbitration is not.
+            /usr/sbin/diskutil unmount force "$mnt" >/dev/null || { log "could not drop the dead mount"; exit 1; }
+            /bin/rm -f "$strikes"
           fi
 
           # NetFS takes the password from the login keychain (saved on the
