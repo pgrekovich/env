@@ -42,10 +42,11 @@ let
     "public.xml"
     "public.yaml"
     "conf"
-    "env"
     "log"
-    "nix"
     "toml"
+    # Not here on purpose: "env" and "nix". No installed app declares a UTI for
+    # them, so macOS gives such files a dynamic one (dyn.*) and Launch Services
+    # refuses a default handler for it (error -50 on every rebuild).
   ];
 
   # nvim is a terminal binary with no .app bundle, so Launch Services cannot
