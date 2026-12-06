@@ -315,6 +315,10 @@ in
       "calibre"
       "alt-tab"
       "localsend"
+      # menu bar wrapper around syncthing; syncs ~/daedalus and ~/Sync with the
+      # home NAS (talos). Device identity and folders live in
+      # ~/Library/Application Support/Syncthing and survive a reinstall.
+      "syncthing-app"
       "qlmarkdown"
       "google-drive"
       "transmission"
