@@ -25,13 +25,23 @@ in
     htop
     btop
     wget
-    yt-dlp
+    # Unstable, both of them: youtube changes its player every few weeks and a
+    # yt-dlp frozen with the stable channel starts getting HTTP 403 on the
+    # media download. When that happens again: `nix flake update
+    # nixpkgs-unstable`, then rebuild.
+    pkgs-unstable.yt-dlp
+    # spotify links (track/album/playlist) -> tagged local files; the audio
+    # itself is matched on youtube. Carries its own yt-dlp, hence unstable too.
+    # Wrapped by the `spot` function below.
+    pkgs-unstable.spotdl
     ffmpeg
 
     # languages / clouds
     python3
     rustup
     awscli2
+    # client only (psql, pg_dump) for working with remote/docker databases
+    postgresql
     # native build deps (e.g. nvim plugins like telescope-fzf-native)
     cmake
 
@@ -52,6 +62,14 @@ in
   fonts.fontconfig.enable = true;
 
   home.sessionVariables = {
+    # Processes started by launchd (the brew-managed herdr server, and so every
+    # shell in a herdr pane) get no locale at all, so zsh falls back to "C" and
+    # counts starship's multibyte "❯" as three columns. Every redraw then
+    # lands two cells to the right and leaves stale ghost text behind
+    # (autosuggestions, completion lists). Ghostty sets LANG itself, so this
+    # only matters for shells whose parent did not: herdr, tmux, ssh.
+    LANG = "en_US.UTF-8";
+
     EDITOR = "nvim";
     VISUAL = "nvim";
     BAT_THEME = "Dracula";
@@ -118,6 +136,22 @@ in
 
       zstyle ':fzf-tab:complete:cd:*' fzf-preview 'eza -1 --color=always $realpath'
       zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'eza -1 --color=always $realpath'
+
+      # `spot <spotify url>...` downloads tracks, albums or playlists into
+      # ~/Music/spotdl as Artist/Album/NN - Title.m4a. m4a with the bitrate
+      # option disabled keeps youtube's AAC stream as is instead of
+      # re-encoding it. Already downloaded files are skipped, extra spotdl
+      # flags pass through.
+      spot() {
+        if (( $# == 0 )); then
+          echo "usage: spot <spotify url>... [spotdl flags]" >&2
+          return 1
+        fi
+        local dir="$HOME/Music/spotdl"
+        mkdir -p "$dir" &&
+          spotdl download "$@" --format m4a --bitrate disable \
+            --output "$dir/{album-artist}/{album}/{track-number} - {title}.{output-ext}"
+      }
 
       # iPod (Rockbox, FAT32 with 2048-byte sectors): the FSKit FAT driver in
       # macOS 26 fails to mount it, the legacy msdosfs kext still works.
