@@ -51,6 +51,12 @@ in
     lazygit
     mergiraf
 
+    # secrets of the home NAS repo (~/Projects/talos): stacks/*/secrets.sops.env
+    # are edited with `sops <file>`. The age key itself is not in this repo:
+    # ~/Library/Application Support/sops/age/keys.txt, copy in Bitwarden.
+    sops
+    age
+
     # macos
     mas
 
