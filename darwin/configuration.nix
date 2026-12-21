@@ -341,6 +341,8 @@ in
       "codex"
       # theo's gui for orchestrating ai coding agents (t3.codes)
       "t3-code"
+      # desktop client for opencode; the cli is the "opencode" formula above
+      "opencode-desktop"
       # herdr's desktop app (herdr.dev): terminals and agents on this mac and on
       # the home servers. The cli is the "herdr" formula above.
       "herdr-app"
