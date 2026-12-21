@@ -48,6 +48,9 @@ After bootstrap:
   `com.apple.BezelServices` keys for these are dead on Apple Silicon.
 - Grant Accessibility to Karabiner, Shottr, AltTab and Mos
 - Open Mos once: enable "Launch at login" in its preferences
+- Install Rex by hand from https://www.superlogical.com/rex: it has no
+  Homebrew cask. The `rex` cli is linked into `~/.local/bin` by `home.nix`
+  and starts working once the app is in `/Applications`
 
 ## Notes
 

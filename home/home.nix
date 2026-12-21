@@ -350,6 +350,12 @@ in
   home.file.".config/herdr/plugins/config/herdr-navigator/config.toml".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/herdr/.config/herdr/plugins/config/herdr-navigator/config.toml";
 
+  # Rex (superlogical.com) ships no Homebrew cask, so the app is installed by
+  # hand (README, manual steps). Its cli sits inside the bundle and is on no
+  # PATH; link it into ~/.local/bin. The link dangles until Rex.app exists.
+  home.file.".local/bin/rex".source =
+    config.lib.file.mkOutOfStoreSymlink "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex";
+
   home.file.".config/neovide/config.toml".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/neovide/.config/neovide/config.toml";
 

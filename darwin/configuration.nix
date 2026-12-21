@@ -341,6 +341,9 @@ in
       "codex"
       # theo's gui for orchestrating ai coding agents (t3.codes)
       "t3-code"
+      # herdr's desktop app (herdr.dev): terminals and agents on this mac and on
+      # the home servers. The cli is the "herdr" formula above.
+      "herdr-app"
       # gui frontend for nvim, so macOS has an .app to hand files to
       "neovide-app"
     ];
