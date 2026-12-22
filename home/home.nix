@@ -359,6 +359,10 @@ in
   home.file.".config/neovide/config.toml".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/neovide/.config/neovide/config.toml";
 
+  # Only the file: the menu bar app rewrites it through the link.
+  home.file.".config/afkd/config.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/afkd/.config/afkd/config.json";
+
   home.file.".finicky.js".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/finicky/.finicky.js";
 
