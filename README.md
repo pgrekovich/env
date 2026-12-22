@@ -51,6 +51,11 @@ After bootstrap:
 - Install Rex by hand from https://www.superlogical.com/rex: it has no
   Homebrew cask. The `rex` cli is linked into `~/.local/bin` by `home.nix`
   and starts working once the app is in `/Applications`
+- Build afkd (menu bar app that keeps `claude remote-control` running per
+  folder) from `~/Projects/afkd`: `scripts/build-app.sh`, then
+  `ditto build/afkd.app /Applications/afkd.app`. No cask, so rebuilds
+  leave it alone. It writes its own `com.pgrekovich.afkd.*` LaunchAgents and adds
+  itself to login items with the first folder
 
 ## Notes
 
