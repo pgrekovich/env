@@ -273,7 +273,7 @@ in
     # has macism too, but its build pulls in the whole Swift 5.10 toolchain
     # from source (swift, swiftpm, llbuild - nothing cached for darwin), so
     # a rebuild would compile a compiler to get one 100 KB binary.
-    taps = [ "laishulu/homebrew" ];
+    taps = [ "laishulu/homebrew" "pgrekovich/tap" ];
     # ai clis move too fast for nixpkgs stable, brew keeps them fresh
     brews = [
       "opencode"
@@ -348,6 +348,8 @@ in
       "herdr-app"
       # gui frontend for nvim, so macOS has an .app to hand files to
       "neovide-app"
+      # own app, own tap; the full name is what makes brew trust it (see macism)
+      "pgrekovich/tap/afkd"
     ];
     # No masApps on purpose. mas needs an App Store login before the switch
     # and fails the whole activation when it can't reach one, so App Store

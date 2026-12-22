@@ -360,6 +360,8 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/neovide/.config/neovide/config.toml";
 
   # Only the file: the menu bar app rewrites it through the link.
+  # The com.pgrekovich.afkd.* LaunchAgents and the login item are the app's own
+  # and follow this file.
   home.file.".config/afkd/config.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/config/afkd/.config/afkd/config.json";
 
