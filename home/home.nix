@@ -386,22 +386,6 @@ in
       run /bin/sh -c "cat '${dotfiles}/config/agents/AGENTS.md' > \"$HOME/AGENTS.md\""
     fi
   '';
-  # T3 Code background service: keeps the Mac's T3 server up with the app's
-  # window closed, so the phone still reaches it over Tailscale. The server and
-  # its LaunchAgent are T3's own (it downloads and updates its runtime under
-  # ~/.t3), so this only asks its CLI to install them when they are missing.
-  # The CLI comes with the t3-code cask's app. service.env is seeded once and
-  # then left alone, because `t3 up` rewrites it.
-  home.activation.t3Service = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if [ -x "$HOME/.t3/bin/t3" ]; then
-      if [ ! -e "$HOME/.t3/service.env" ]; then
-        run /bin/sh -c "umask 077; printf 'T3CODE_TELEMETRY_ENABLED=false\nDO_NOT_TRACK=1\nT3CODE_LAN=true\n' > \"$HOME/.t3/service.env\""
-      fi
-      if [ ! -e "$HOME/Library/LaunchAgents/com.t3tools.t3code.service.plist" ]; then
-        run "$HOME/.t3/bin/t3" service install
-      fi
-    fi
-  '';
   home.file.".claude/CLAUDE.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/AGENTS.md";
 }
