@@ -1,0 +1,12 @@
+{
+  "folders": [
+    {
+      "path": "~/daedalus"
+    },
+    {
+      "path": "~/projects/demoboost"
+    }
+  ],
+  "keepAwake": true,
+  "launchAtLogin": true
+}
